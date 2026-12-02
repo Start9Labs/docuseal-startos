@@ -13,7 +13,7 @@ export const manifest = setupManifest({
   marketingUrl: 'https://www.docuseal.com/',
   donationUrl: null,
   description: { short, long },
-  volumes: ['docuseal'],
+  volumes: ['docuseal', 'startos'],
   images: {
     main: {
       source: { dockerTag: `${dockerImage}:${dockerVersion}` },

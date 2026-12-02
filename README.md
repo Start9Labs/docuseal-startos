@@ -46,17 +46,16 @@ The upstream image is used unmodified, with its own entrypoint, and one subconta
 
 ## Volume and Data Layout
 
-One volume, holding everything.
-
-| Volume     | Mount Point      | Purpose                                                              |
-| ---------- | ---------------- | -------------------------------------------------------------------- |
-| `docuseal` | `/data/docuseal` | DocuSeal's database, uploaded and signed documents, and `store.json` |
+| Volume     | Mount Point      | Purpose                                                   |
+| ---------- | ---------------- | --------------------------------------------------------- |
+| `docuseal` | `/data/docuseal` | DocuSeal's database and uploaded and signed documents     |
+| `startos`  | not mounted      | `store.json`, read and written only by the package itself |
 
 DocuSeal runs on its bundled SQLite database here; no separate database service is involved.
 
 ## File Models
 
-One model, and both of its fields exist because the value cannot be known until the package is installed.
+One model, on the `startos` volume, and both of its fields exist because the value cannot be known until the package is installed.
 
 | File         | Format | Modelled                | Written by                      |
 | ------------ | ------ | ----------------------- | ------------------------------- |
@@ -138,7 +137,7 @@ The 90-second grace covers a first start, where the application creates and migr
 
 ## Backups and Restore
 
-The `docuseal` volume is copied wholesale — `sdk.Backups.ofVolumes('docuseal')`. No dump step and nothing excluded.
+Both volumes are copied wholesale — `sdk.Backups.ofVolumes('docuseal', 'startos')`. No dump step and nothing excluded.
 
 - **Included:** the database, every uploaded and signed document, accounts and templates, and `store.json` with the primary URL and SMTP settings.
 - **Restore:** complete, and no reconfiguration is needed. If the restored server does not publish the address the backup recorded, DocuSeal uses the preferred published address and the Set Primary URL task is raised — answer it before sending new signing requests from a restored install.
@@ -164,6 +163,7 @@ subcontainers:
   - docuseal-sub
 volumes:
   docuseal: /data/docuseal
+  startos: null # store.json; not mounted
 file_models:
   - store.json
 startos_managed_env_vars:
