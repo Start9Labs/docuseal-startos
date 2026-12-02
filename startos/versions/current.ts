@@ -1,21 +1,42 @@
 import { VersionInfo, IMPOSSIBLE } from '@start9labs/start-sdk'
+import { lstat, readFile, rm } from 'fs/promises'
+import { storeJson } from '../fileModels/store.json'
+import { sdk } from '../sdk'
 
 export const current = VersionInfo.of({
-  version: '3.4.1:0',
+  version: '3.4.1:1',
   releaseNotes: {
     en_US:
-      'Updated DocuSeal to 3.4.1. Document content can now be searched with Ctrl+F, and the release includes bug fixes. Full release notes: https://github.com/docusealco/docuseal/releases/tag/3.4.1',
+      'StartOS settings for DocuSeal are now stored separately from DocuSeal data and included in backups alongside it.',
     es_ES:
-      'Actualiza DocuSeal a 3.4.1. Ahora se puede buscar en el contenido de los documentos con Ctrl+F, y la versión incluye correcciones de errores. Notas completas: https://github.com/docusealco/docuseal/releases/tag/3.4.1',
+      'Los ajustes de StartOS para DocuSeal ahora se guardan por separado de los datos de DocuSeal y se incluyen junto a ellos en las copias de seguridad.',
     de_DE:
-      'Aktualisiert DocuSeal auf 3.4.1. Dokumentinhalte lassen sich jetzt mit Strg+F durchsuchen, außerdem enthält das Release Fehlerbehebungen. Vollständige Versionshinweise: https://github.com/docusealco/docuseal/releases/tag/3.4.1',
+      'Die StartOS-Einstellungen für DocuSeal werden jetzt getrennt von den DocuSeal-Daten gespeichert und zusammen mit ihnen gesichert.',
     pl_PL:
-      'Aktualizuje DocuSeal do 3.4.1. Treść dokumentów można teraz przeszukiwać skrótem Ctrl+F, a wydanie zawiera poprawki błędów. Pełne informacje: https://github.com/docusealco/docuseal/releases/tag/3.4.1',
+      'Ustawienia StartOS dla DocuSeal są teraz przechowywane oddzielnie od danych DocuSeal i uwzględniane razem z nimi w kopiach zapasowych.',
     fr_FR:
-      'Met à jour DocuSeal vers 3.4.1. Le contenu des documents peut désormais être recherché avec Ctrl+F, et cette version apporte des corrections de bugs. Notes complètes : https://github.com/docusealco/docuseal/releases/tag/3.4.1',
+      'Les réglages StartOS de DocuSeal sont désormais stockés séparément des données de DocuSeal et inclus avec elles dans les sauvegardes.',
   },
   migrations: {
-    up: async ({ effects }) => {},
+    up: async ({ effects }) => {
+      const legacy = sdk.volumes.docuseal.subpath('store.json')
+      const stat = await lstat(legacy).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return null
+        throw error
+      })
+      const carried = stat?.isFile()
+        ? await readFile(legacy, 'utf-8').then((raw) => {
+            try {
+              return JSON.parse(raw)
+            } catch {
+              return null
+            }
+          })
+        : null
+      if (carried?.constructor === Object)
+        await storeJson.merge(effects, carried)
+      if (stat) await rm(legacy, { recursive: true })
+    },
     down: IMPOSSIBLE,
   },
 })
