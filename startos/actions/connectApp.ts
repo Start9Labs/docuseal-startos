@@ -98,7 +98,7 @@ export const connectApp = sdk.Action.withInput(
       'Give another service on this server access to DocuSeal’s API, with a key that service generated.',
     ),
     warning: i18n(
-      'The service will be able to read and change everything an admin can through DocuSeal’s API.',
+      'The service will be able to read and change everything an admin can through DocuSeal’s API. A key it already has is replaced.',
     ),
     allowedStatuses: 'only-running',
     group: null,
@@ -127,6 +127,8 @@ export const connectApp = sdk.Action.withInput(
   async ({ prefill }) => prefill ?? null,
 
   async ({ effects, input: { packageId, digest } }) => {
+    if (!(await sdk.getServiceManifest(effects, packageId).once()))
+      throw new Error(i18n('This service is no longer installed.'))
     await runScript(effects, connectScript, {
       PACKAGE_ID: packageId,
       DIGEST: digest,
