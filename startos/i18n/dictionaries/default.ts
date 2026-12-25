@@ -33,7 +33,11 @@ const dict = {
   'Give another service on this server access to DocuSeal’s API, with a key that service generated.': 17,
   'The service will be able to read and change everything an admin can through DocuSeal’s API.': 18,
   'Open DocuSeal and create your admin account, then try again.': 19,
-  'DocuSeal could not add the key: ${error}': 20,
+  'DocuSeal could not change the key: ${error}': 20,
+  'Another app already uses this key.': 21,
+  'Disconnect an App': 22,
+  'Take back the API key of a service connected with Connect an App.': 23,
+  'The service loses access to DocuSeal at once.': 24,
 } as const
 
 /**
