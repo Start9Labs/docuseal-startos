@@ -61,11 +61,10 @@ One model, on the `startos` volume, and its fields exist because the value canno
 | ------------ | ------ | ----------------------- | --------------------------- |
 | `store.json` | JSON   | Yes — `FileHelper.json` | Every init, and the actions |
 
-| Key             | Set by                               | Notes                                                                                              |
-| --------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `APP_URL`       | The Set Primary URL action           | Kept as chosen, even while the address is not one the OS publishes                                 |
-| `smtp`          | The Configure SMTP action            | StartOS's system SMTP, your own server, or disabled                                                |
-| `connectedApps` | Connect an App and Disconnect an App | SHA-256 of the API keys given to each service, by package ID: one, unless a change was interrupted |
+| Key       | Set by                     | Notes                                                              |
+| --------- | -------------------------- | ------------------------------------------------------------------ |
+| `APP_URL` | The Set Primary URL action | Kept as chosen, even while the address is not one the OS publishes |
+| `smtp`    | The Configure SMTP action  | StartOS's system SMTP, your own server, or disabled                |
 
 The package never rewrites `APP_URL`. What it gives DocuSeal is the stored address, followed to its hostname's current port and scheme; while that hostname is not one of the interface's published addresses, or nothing is stored, it prefers a published public domain (HTTPS first), otherwise the `.local` address, otherwise the first published address, and returns to the stored choice when its address comes back.
 
@@ -124,19 +123,15 @@ Sets up the outbound email DocuSeal needs to send signing requests.
 
 ### Connect an App
 
-`connect-app`, hidden: a service on this server raises it as a task, with its package ID, its name and the SHA-256 of an API key it generated (`connectAppTask` in `startos/actions/connectApp.ts`). Running it adds the key to the oldest active admin account, beside that account's own key, which stays the one DocuSeal's **API** settings show and rotate.
+`connect-app`, hidden: a service on this server raises it as a task, with its package ID and the SHA-256 of an API key it generated, never the key (`connectAppTask` in `startos/actions/connectApp.ts`). Running it lets that key in as the oldest active admin, beside that account's own key, which stays the one DocuSeal's **API** settings show and rotate.
 
-- **What it changes:** a row in DocuSeal's `access_tokens`, written by a Rails script in a temporary subcontainer, and the key's SHA-256 under `connectedApps` in `store.json`.
+- **What it changes:** one row in DocuSeal's `access_tokens`, in one transaction, written by a Rails script in a temporary subcontainer. In place of the key, the row's `token` says which package it is for. Nothing is recorded outside DocuSeal's database.
 - **Cost:** a few seconds; no restart. DocuSeal must be running and have an admin account.
-- **Repeat safety:** idempotent. A new key from the same service replaces its earlier one. Uninstalling the service leaves its key; use [Disconnect an App](#disconnect-an-app).
-- **Trust:** the task carries the requesting service's package ID and the key's SHA-256, never the key, both fixed in the form.
+- **Repeat safety:** idempotent. A new key from the same service replaces its earlier one. Uninstalling the service leaves its key.
 
 ### Disconnect an App
 
-Deletes the key of a service connected with Connect an App. Shown while there is one.
-
-- **What it changes:** that service's rows in `access_tokens`, and its entry in `connectedApps`. The admin's own key and other services' keys stay.
-- **Cost:** a few seconds; no restart. Works whether or not DocuSeal is running, and after the service is uninstalled.
+Deletes the key of a service connected with Connect an App, also after that service is uninstalled. The admin's own key and other services' keys stay. Takes a few seconds, with DocuSeal running; no restart.
 
 ## Tasks
 
@@ -200,7 +195,7 @@ actions:
   - set-primary-url
   - manage-smtp
   - connect-app # hidden; raised as a task by services that use the API
-  - disconnect-app # shown while a service is connected
+  - disconnect-app
 tasks:
   - set-primary-url # important; raised while no published primary address is chosen
 health_checks:
