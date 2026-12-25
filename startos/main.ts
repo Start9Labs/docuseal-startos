@@ -1,6 +1,7 @@
 import { T } from '@start9labs/start-sdk'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
+import { mounts } from './mounts'
 import { primaryUrl } from './primaryUrl'
 import { sdk } from './sdk'
 import { uiPort } from './utils'
@@ -36,12 +37,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     subcontainer: sdk.SubContainer.of(
       effects,
       { imageId: 'main' },
-      sdk.Mounts.of().mountVolume({
-        volume: sdk.volumes.docuseal,
-        subpath: null,
-        mountpoint: '/data/docuseal',
-        readonly: false,
-      }),
+      mounts,
       'docuseal-sub',
     ),
     exec: {

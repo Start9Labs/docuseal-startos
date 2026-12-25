@@ -25,6 +25,8 @@ Build templates, send signing requests, and manage signers and submissions from 
 - **Set Primary URL** — change the URL DocuSeal uses to build outbound links. Re-run this whenever you want signing requests and webhooks to point at a different address (e.g. switching from `.local` to a custom domain). If the chosen address stops being one of DocuSeal's addresses, DocuSeal falls back to a published public domain (HTTPS first), otherwise `.local`, otherwise the first available address, and the task reappears until the address returns or you choose another. **Open UI** opens DocuSeal at this URL.
 - **Configure SMTP** — switch between **Disabled**, **System**, and **Custom** SMTP. While this action is in **System** or **Custom** mode, DocuSeal's built-in Email/SMTP settings page is hidden and the action's values win; set it back to **Disabled** if you want to manage SMTP from inside DocuSeal instead.
 
+Another service on this server that uses DocuSeal, such as StartEquity, puts a **Connect an App** task on this page. Create your admin account first, then run it: the service gets its own API key, with nothing to copy. **Disconnect an App** takes a service's key back; run it after uninstalling the service.
+
 ## Limitations
 
 - **SQLite only.** Switching DocuSeal to Postgres or MySQL is supported by upstream but not wired up in this package; this build is intended for personal and small-team use.
