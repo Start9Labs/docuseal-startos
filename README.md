@@ -55,20 +55,21 @@ DocuSeal runs on its bundled SQLite database here; no separate database service 
 
 ## File Models
 
-One model, on the `startos` volume, and both of its fields exist because the value cannot be known until the package is installed.
+One model, on the `startos` volume, and its fields exist because the value cannot be known until the package is installed.
 
-| File         | Format | Modelled                | Written by                      |
-| ------------ | ------ | ----------------------- | ------------------------------- |
-| `store.json` | JSON   | Yes — `FileHelper.json` | Every init, and the two actions |
+| File         | Format | Modelled                | Written by                        |
+| ------------ | ------ | ----------------------- | --------------------------------- |
+| `store.json` | JSON   | Yes — `FileHelper.json` | Every init, and the three actions |
 
-| Key       | Set by                     | Notes                                                              |
-| --------- | -------------------------- | ------------------------------------------------------------------ |
-| `APP_URL` | The Set Primary URL action | Kept as chosen, even while the address is not one the OS publishes |
-| `smtp`    | The Configure SMTP action  | StartOS's system SMTP, your own server, or disabled                |
+| Key             | Set by                     | Notes                                                              |
+| --------------- | -------------------------- | ------------------------------------------------------------------ |
+| `APP_URL`       | The Set Primary URL action | Kept as chosen, even while the address is not one the OS publishes |
+| `smtp`          | The Configure SMTP action  | StartOS's system SMTP, your own server, or disabled                |
+| `connectedApps` | The Connect an App action  | SHA-256 of each connected service's API key, by package ID         |
 
 The package never rewrites `APP_URL`. What it gives DocuSeal is the stored address, followed to its hostname's current port and scheme; while that hostname is not one of the interface's published addresses, or nothing is stored, it prefers a published public domain (HTTPS first), otherwise the `.local` address, otherwise the first published address, and returns to the stored choice when its address comes back.
 
-**No configuration file reaches the application.** Both values are passed as environment on each start:
+**No configuration file reaches the application.** `APP_URL` and `smtp` are passed as environment on each start:
 
 | Variable                                                                                                                                     | When                    | Value                                    |
 | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ---------------------------------------- |
@@ -83,7 +84,7 @@ None.
 
 ## Network Access and Interfaces
 
-One interface, serving the whole application and its API. Nothing is exported for dependent services.
+One interface, serving the whole application and its API. Dependent services reach the API at the interface's bridge address, with a key added by [Connect an App](#actions).
 
 | Interface | Id   | Type | Port | Description                |
 | --------- | ---- | ---- | ---- | -------------------------- |
@@ -101,7 +102,7 @@ Email is not configured until you run [Configure SMTP](#actions), and DocuSeal c
 
 ## Actions
 
-Two actions, both user-facing.
+Two user-facing actions, and one that other services raise as a task.
 
 ### Set Primary URL
 
@@ -121,9 +122,17 @@ Sets up the outbound email DocuSeal needs to send signing requests.
 - **Repeat safety:** idempotent; the form is pre-filled with the current settings.
 - **Options:** StartOS's system SMTP, your own server, or Disabled — which also restores DocuSeal's built-in Email settings screen, as described in [File Models](#file-models).
 
+### Connect an App
+
+`connect-app`, hidden: a service on this server raises it as a task, with its package ID, its name and an API key it generated (`connectAppTask` in `startos/actions/connectApp.ts`). Running it adds the key to the oldest active admin account, beside that account's own key, which stays the one DocuSeal's **API** settings show and rotate.
+
+- **What it changes:** a row in DocuSeal's `access_tokens`, written by a Rails script in a temporary subcontainer, and the key's SHA-256 under `connectedApps` in `store.json`.
+- **Cost:** a few seconds; no restart. DocuSeal must be running and have an admin account.
+- **Repeat safety:** idempotent. A new key from the same service replaces its earlier one. Nothing removes a key when that service is uninstalled.
+
 ## Tasks
 
-One task, `important`, on [Set Primary URL](#actions). It is raised while no primary address is stored or the stored one's hostname is not among the interface's published addresses, and clears when you pick one or the stored address comes back. It does not stop the service: DocuSeal uses the preferred published address meanwhile.
+One task of its own, `important`, on [Set Primary URL](#actions). It is raised while no primary address is stored or the stored one's hostname is not among the interface's published addresses, and clears when you pick one or the stored address comes back. It does not stop the service: DocuSeal uses the preferred published address meanwhile.
 
 ## Health Checks
 
@@ -182,6 +191,7 @@ interfaces:
 actions:
   - set-primary-url
   - manage-smtp
+  - connect-app # hidden; raised as a task by services that use the API
 tasks:
   - set-primary-url # important; raised while no published primary address is chosen
 health_checks:

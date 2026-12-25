@@ -25,6 +25,15 @@ const dict = {
 
   // init/primaryUrlTask.ts
   'Choose the URL DocuSeal puts in the signing-request links and webhook callbacks it sends': 12,
+  // actions/connectApp.ts
+  'Keep the value supplied by the requesting service.': 13,
+  App: 14,
+  'The service on this server that asks for access.': 15,
+  'Connect an App': 16,
+  'Give another service on this server access to DocuSeal’s API, with a key that service generated.': 17,
+  'The service will be able to read and change everything an admin can through DocuSeal’s API.': 18,
+  'Open DocuSeal and create your admin account, then try again.': 19,
+  'DocuSeal could not add the key: ${error}': 20,
 } as const
 
 /**
