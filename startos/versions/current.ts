@@ -1,18 +1,18 @@
 import { VersionInfo, IMPOSSIBLE } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.4.4:1',
+  version: '3.4.5:0',
   releaseNotes: {
     en_US:
-      'Other services on this server, such as StartEquity, can connect to DocuSeal with a task, with no API key to copy.',
+      'Updated DocuSeal to 3.4.5, with more accurate automatic field detection, lower memory use when uploading documents, and bug fixes. Full notes: https://github.com/docusealco/docuseal/releases/tag/3.4.5',
     es_ES:
-      'Otros servicios de este servidor, como StartEquity, pueden conectarse a DocuSeal con una tarea, sin copiar ninguna clave de API.',
+      'DocuSeal actualizado a 3.4.5, con una detección automática de campos más precisa, menor uso de memoria al subir documentos y correcciones de errores. Notas completas: https://github.com/docusealco/docuseal/releases/tag/3.4.5',
     de_DE:
-      'Andere Dienste auf diesem Server, etwa StartEquity, können sich über eine Aufgabe mit DocuSeal verbinden, ohne dass du einen API-Schlüssel kopieren musst.',
+      'DocuSeal auf 3.4.5 aktualisiert, mit genauerer automatischer Felderkennung, geringerem Speicherverbrauch beim Hochladen von Dokumenten und Fehlerbehebungen. Vollständige Hinweise: https://github.com/docusealco/docuseal/releases/tag/3.4.5',
     pl_PL:
-      'Inne usługi na tym serwerze, np. StartEquity, mogą połączyć się z DocuSeal przez zadanie, bez kopiowania klucza API.',
+      'Zaktualizowano DocuSeal do wersji 3.4.5: dokładniejsze automatyczne wykrywanie pól, mniejsze zużycie pamięci podczas przesyłania dokumentów i poprawki błędów. Pełne informacje: https://github.com/docusealco/docuseal/releases/tag/3.4.5',
     fr_FR:
-      'D’autres services de ce serveur, comme StartEquity, peuvent se connecter à DocuSeal par une tâche, sans clé API à copier.',
+      'DocuSeal mis à jour vers 3.4.5, avec une détection automatique des champs plus précise, une consommation de mémoire réduite lors de l’envoi de documents et des corrections de bugs. Notes complètes : https://github.com/docusealco/docuseal/releases/tag/3.4.5',
   },
   migrations: {
     up: async ({ effects }) => {},
